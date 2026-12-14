@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title data-en="GPA Calculator · Salman Utasa">حاسبة المعدل · سلمان UTASA</title>
+<script>var LANG=(function(){try{return localStorage.getItem('su-lang')||'ar'}catch(e){return 'ar'}})();document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';function L(a,e){return LANG==='en'?e:a}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+/* ===== SALMAN UTASA — shared design system ===== */
+@font-face{font-family:"Tajawal";src:url("fonts/Tajawal-ExtraLight.ttf") format("truetype");font-weight:200;font-style:normal;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("fonts/Tajawal-Light.ttf") format("truetype");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("fonts/Tajawal-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("fonts/Tajawal-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("fonts/Tajawal-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("fonts/Tajawal-ExtraBold.ttf") format("truetype");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("fonts/Tajawal-Black.ttf") format("truetype");font-weight:900;font-style:normal;font-display:swap}
+/* =====================================================================
+   SALMAN UTASA — "Light Glass + Neon"
+   Concept: frosted glass panels floating over a slowly moving aurora of
+   violet / cyan / pink light. Neon glows mark everything interactive.
+   One font family (Tajawal) — contrast comes from weight and size.
+   ===================================================================== */
+:root{
+  /* palette */
+  --primary:#6c5ce7; --primary-dark:#5847d8; --primary-soft:rgba(108,92,231,.12);
+  --cyan:#00cec9; --pink:#f472b6; --secondary:#00b5b0;
+  --bg:#eef0fb;
+  --surface:rgba(255,255,255,.62); --surface-strong:rgba(255,255,255,.82); --sunk:rgba(255,255,255,.45);
+  --line:rgba(255,255,255,.75); --line-strong:rgba(108,92,231,.22); --hair:rgba(45,40,110,.08);
+  --ink:#1b1840; --muted:#55577a; --faint:#8586a6;
+  --good:#0b8a6a; --good-soft:rgba(0,184,148,.14); --warn:#9a6a0b; --warn-soft:rgba(240,170,40,.16);
+  --bad:#c8283f; --bad-soft:rgba(244,63,94,.12);
+  /* depth & light */
+  --blur:blur(18px) saturate(170%);
+  --shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 10px 30px -8px rgba(60,50,160,.16), 0 2px 6px rgba(60,50,160,.06);
+  --shadow-hover:0 1px 0 rgba(255,255,255,.95) inset, 0 22px 50px -12px rgba(108,92,231,.38), 0 0 0 1px rgba(108,92,231,.25), 0 0 32px rgba(0,206,201,.18);
+  --neon:0 0 0 1px rgba(255,255,255,.35) inset, 0 8px 24px rgba(108,92,231,.45), 0 0 26px rgba(0,206,201,.35);
+  --grad:linear-gradient(120deg,#7b5cff 0%,#6c5ce7 40%,#00c4d6 100%);
+  --grad-btn:var(--grad);
+  --grad-text:linear-gradient(100deg,#5b43f0 0%,#8b5cf6 35%,#00b8d4 70%,#5b43f0 100%);
+  /* type */
+  --f-body:"Tajawal","Segoe UI",Tahoma,sans-serif; --f-brand:var(--f-body); --f-word:var(--f-body);
+  --radius:20px; color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a,button,select,summary,label{-webkit-tap-highlight-color:transparent}
+img{max-width:100%}
+::selection{background:rgba(108,92,231,.25)}
+
+/* ---------- animated background: aurora blobs + particle canvas ---------- */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:
+  radial-gradient(1200px 600px at 100% -10%, #e4e0ff 0%, transparent 60%),
+  radial-gradient(900px 500px at -10% 30%, #d9f7f7 0%, transparent 60%),
+  linear-gradient(180deg,#f3f2ff 0%,#eef0fb 50%,#f6eefb 100%)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.aurora .a1{width:46vmax;height:46vmax;background:#a99bff;top:-18vmax;right:-10vmax;animation:float1 22s ease-in-out infinite alternate}
+.aurora .a2{width:40vmax;height:40vmax;background:#7ff0ea;bottom:-16vmax;left:-12vmax;animation:float2 26s ease-in-out infinite alternate}
+.aurora .a3{width:30vmax;height:30vmax;background:#ffb3dd;top:38%;left:42%;opacity:.35;animation:float3 30s ease-in-out infinite alternate}
+@keyframes float1{to{transform:translate(-12vmax,10vmax) scale(1.15)}}
+@keyframes float2{to{transform:translate(14vmax,-8vmax) scale(1.1)}}
+@keyframes float3{to{transform:translate(-10vmax,-12vmax) scale(1.25)}}
+#particles{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+
+.shell{max-width:1080px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+
+/* ---------- header (glass bar) ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.55);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:1px solid rgba(255,255,255,.8);box-shadow:0 6px 24px -12px rgba(60,50,160,.18)}
+.topbar .shell{display:flex;align-items:center;gap:24px;min-height:70px}
+.brand{order:0;display:flex;align-items:center;gap:11px;text-decoration:none;flex:none;direction:ltr}
+.brand .mark{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:var(--neon)}
+.brand .word{font-weight:800;font-size:1.2rem;letter-spacing:.02em;color:var(--ink);line-height:1.2}
+.nav{order:1;display:flex;gap:6px;margin-inline-start:auto;overflow-x:auto;scrollbar-width:none;padding:4px}
+.nav::-webkit-scrollbar{display:none}
+.nav a{text-decoration:none;white-space:nowrap;font-size:.95rem;font-weight:600;color:var(--muted);padding:8px 14px;border-radius:999px;display:flex;align-items:center;gap:8px;transition:color .25s, background .25s, box-shadow .25s}
+.nav a i{font-size:.82rem;opacity:.75}
+.nav a:hover{color:var(--primary);background:rgba(255,255,255,.7)}
+.nav a.on{color:#fff;background:var(--grad);box-shadow:none}
+.nav a.on i{opacity:1}
+@media (max-width:820px){
+  .topbar .shell{flex-wrap:wrap;gap:0;min-height:0;padding-top:12px;padding-bottom:8px}
+  .nav{margin-inline-start:0;width:100%;order:3;margin-top:8px;padding:2px}
+  .nav a{padding:8px 12px;font-size:.9rem}
+}
+@media (max-width:480px){ .nav{justify-content:space-between;gap:2px} .nav a{padding:7px 9px;font-size:.84rem} .nav a i{display:none} }
+
+/* language switch */
+.lang{order:2;font:inherit;font-size:.88rem;font-weight:700;color:var(--primary);background:rgba(255,255,255,.7);border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;flex:none;transition:box-shadow .25s, border-color .25s}
+.lang:hover{border-color:var(--primary);box-shadow:0 0 18px rgba(108,92,231,.3)}
+.lang i{font-size:.85rem}
+@media (max-width:820px){ .lang{margin-inline-start:auto} }
+
+/* ---------- page frame ---------- */
+.page{padding-block:44px 24px;display:flex;flex-direction:column;gap:28px}
+.page-head{position:relative;display:flex;flex-direction:column;gap:10px;padding:30px;border-radius:var(--radius);background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.page-head::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--grad);opacity:.9;box-shadow:0 0 18px rgba(0,206,201,.6)}
+.page-head .kicker{font-size:.8rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;width:fit-content;padding:4px 12px;border-radius:999px;color:var(--primary);background:var(--primary-soft);direction:ltr}
+.page-head h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:900;line-height:1.2;background:var(--grad-text);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 8s linear infinite}
+.page-head p{color:var(--muted);font-size:1.03rem;max-width:62ch}
+@keyframes sheen{to{background-position:-200% 0}}
+h1,h2,h3{text-wrap:balance}
+.grad-text{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- surfaces ---------- */
+.glass{background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.section-title{font-size:1.18rem;font-weight:800;display:flex;align-items:center;gap:10px}
+.section-title i{color:var(--primary);font-size:1rem;filter:drop-shadow(0 0 8px rgba(108,92,231,.5))}
+
+/* list item used on every page (glass tile) */
+.item{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);min-width:0;box-shadow:var(--shadow);transition:box-shadow .3s, background .3s}
+.item:hover{background:var(--surface-strong);box-shadow:var(--shadow-hover)}
+.item .ic{width:46px;height:46px;border-radius:13px;flex:none;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);font-size:18px;transition:background .3s,color .3s,box-shadow .3s}
+.item:hover .ic{background:var(--grad);color:#fff;box-shadow:var(--neon)}
+.item .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.item .tx b{font-size:1rem;font-weight:700;line-height:1.45}
+.item .tx span{font-size:.86rem;color:var(--muted);line-height:1.5}
+.item .go{flex:none;color:var(--faint);font-size:.8rem;transition:color .25s, transform .25s}
+.item:hover .go{color:var(--primary);transform:translateX(-3px)}
+
+/* ---------- buttons ---------- */
+.btn{position:relative;font:inherit;font-weight:800;border:0;cursor:pointer;border-radius:14px;padding:12px 22px;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;transition:box-shadow .3s, background .3s, color .3s, border-color .3s}
+.btn-grad{background:var(--grad);background-size:160% 100%;color:#fff;box-shadow:var(--neon);transition:box-shadow .3s, background-position .5s}
+.btn-grad:hover{background-position:100% 0;box-shadow:0 0 0 1px rgba(255,255,255,.4) inset, 0 12px 34px rgba(108,92,231,.55), 0 0 40px rgba(0,206,201,.5)}
+.btn-soft{background:rgba(255,255,255,.7);color:var(--primary);border:1px solid var(--line-strong)}
+.btn-soft:hover{border-color:var(--primary);box-shadow:0 0 20px rgba(108,92,231,.25)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:10px}
+
+.socials{display:flex;gap:10px}
+.socials a{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;text-decoration:none;color:var(--primary);background:rgba(255,255,255,.7);border:1px solid var(--line-strong);transition:background .3s,color .3s,box-shadow .3s}
+.socials a:hover{background:var(--grad);color:#fff;box-shadow:var(--neon)}
+
+/* ---------- footer ---------- */
+.foot{margin-top:48px;border-top:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.45);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.foot .shell{display:flex;justify-content:center;padding-block:22px}
+.foot p{font-size:.88rem;color:var(--faint)}
+
+/* ---------- motion: intro, reveal, tilt ---------- */
+.intro{animation:introUp .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes introUp{from{opacity:.001;transform:translateY(22px) scale(.985);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.topbar.intro{animation-name:introDown;animation-duration:.6s}
+@keyframes introDown{from{opacity:.001;transform:translateY(-16px)}to{opacity:1;transform:none}}
+.rv-hide{opacity:.001;transform:translateY(28px) scale(.97)}
+.rv-show{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1)}
+.tilt{transform-style:preserve-3d;will-change:transform}
+.tilt .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.65), transparent 55%)}
+.tilt:hover .glare{opacity:.6}
+
+/* ---------- custom cursor (fine pointers only, added by JS) ---------- */
+.cur-dot,.cur-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
+.cur-dot{width:7px;height:7px;background:var(--primary);box-shadow:0 0 10px rgba(108,92,231,.9)}
+.cur-ring{width:34px;height:34px;border:1.5px solid rgba(108,92,231,.55);transition:width .25s,height .25s,border-color .25s,background .25s}
+.cur-ring.hot{width:58px;height:58px;border-color:rgba(0,206,201,.8);background:rgba(0,206,201,.08);box-shadow:0 0 24px rgba(0,206,201,.35)}
+.cur-ring.down{width:24px;height:24px}
+
+/* typing caret for page headlines */
+.caret{display:inline-block;width:3px;height:.95em;margin-inline-start:4px;vertical-align:-.1em;background:var(--grad);box-shadow:0 0 10px rgba(0,206,201,.8);animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* English (LTR) fixes */
+html[dir="ltr"] .fa-arrow-left::before{content:"\f061"}
+html[dir="ltr"] .fa-chevron-left::before{content:"\f054"}
+html[dir="ltr"] .item:hover .go{transform:translateX(3px)}
+
+/* reduced motion: keep the look, drop the movement */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv-hide{opacity:1;transform:none}
+}
+.tilt{position:relative;transition:transform .18s ease-out, box-shadow .3s, background .3s}
+/* nav: no glow or square highlight on any item, in either language */
+.nav a,.nav a:hover,.nav a.on,.nav a:active,.nav a:focus{box-shadow:none;outline:none}
+.nav a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:999px}
+.lang:focus{outline:none} .lang:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:999px}
+/* phones: 5 menu items wrap onto two centred lines instead of scrolling off-screen */
+@media (max-width:520px){ .nav{flex-wrap:wrap;justify-content:center;overflow:visible;gap:4px} .nav a{padding:6px 11px;font-size:.86rem} }
+
+</style>
+<style>
+/* calculator: three numbered steps (transcript → next semester → result) in a ledger column */
+.wrap{max-width:860px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.card{padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h2{font-size:1.12rem;font-weight:800;display:flex;align-items:center;gap:12px}
+.step{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:800;font-size:.9rem;flex:none}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.code{font-family:var(--f-brand);font-size:.86em;direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
+.num{font-family:var(--f-brand);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.banner{background:var(--primary-soft);border-radius:10px;padding:11px 14px;font-size:.92rem;display:flex;gap:10px;align-items:flex-start}
+.banner i{color:var(--primary);margin-top:5px}
+
+.drop{position:relative;border:1.5px dashed var(--line-strong);border-radius:12px;padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--sunk);cursor:pointer;transition:border-color .2s, background .2s}
+.drop:hover{border-color:var(--primary)}
+.drop.over{border-color:var(--primary);background:var(--primary-soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.drop .ic{width:48px;height:48px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:20px}
+.status{font-size:.9rem;border-radius:12px;padding:10px 14px}
+.status.err{background:var(--bad-soft);color:var(--bad)}
+.status.ok{background:var(--good-soft);color:var(--good)}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--primary);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.manual{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.manual .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600;min-width:0}
+select,input[type=number]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0}
+select:focus,input:focus{border-color:var(--primary);outline:none}
+select.mini{padding:3px 6px;font-size:.8rem;border-radius:8px}
+
+#current{display:flex;flex-direction:column;gap:18px}
+.student{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.student b{font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--sunk);border:1px solid var(--line)}
+.tile.main{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 18px rgba(108,92,231,.22)}
+.tile .lbl{font-size:.76rem;opacity:.8;font-weight:600}
+.tile .val{font-family:var(--f-brand);font-size:1.8rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile .sub{font-size:.76rem;opacity:.75}
+@media (max-width:480px){ .tiles{grid-template-columns:1fr 1fr} .tiles .tile.main{grid-column:1 / -1} }
+.verify{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.88rem;padding:10px 12px;border-radius:10px;background:var(--sunk);border:1px solid var(--line)}
+.chip{display:inline-block;font-size:.74rem;padding:2px 10px;border-radius:99px;white-space:nowrap;font-weight:700}
+.chip.ok{background:var(--good-soft);color:var(--good)} .chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.neu{background:var(--sunk);color:var(--muted)}
+
+details.sem{border-top:1px solid var(--line)}
+details.sem:first-of-type{border-top:0}
+details.sem summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 2px;flex-wrap:wrap}
+details.sem summary::-webkit-details-marker{display:none}
+details.sem summary .chev{color:var(--faint);font-size:.75rem;transition:transform .2s}
+details.sem[open] summary .chev{transform:rotate(-90deg)}
+.sem-name{font-weight:800}
+.sem-meta{margin-inline-start:auto;display:flex;gap:12px;align-items:center;font-size:.84rem;color:var(--muted)}
+.tbl-wrap{overflow-x:auto;padding-bottom:10px}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:.88rem}
+th{font-weight:600;color:var(--faint);text-align:start;font-size:.76rem;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.cname{max-width:240px;unicode-bidi:plaintext;text-align:start}
+tr.dim td{color:var(--faint)}
+tr.dim td.g{text-decoration:line-through}
+
+.plan-list{display:flex;flex-direction:column;gap:12px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1.5fr) 80px minmax(0,1fr) minmax(0,1fr) 38px;grid-template-areas:"tag rep cr lvl grd x" "note note note note note note";gap:10px;align-items:end;padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);transition:border-color .2s, box-shadow .2s}
+.prow:focus-within{border-color:var(--primary)}
+.prow .tag{grid-area:tag;align-self:center;font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.prow .tag .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--sunk);color:var(--primary);font-family:var(--f-brand);font-size:.85rem}
+.prow .a-rep{grid-area:rep}.prow .a-cr{grid-area:cr}.prow .a-lvl{grid-area:lvl}.prow .a-grd{grid-area:grd}
+.prow select{width:100%}
+.prow .x{grid-area:x;background:none;border:0;color:var(--faint);cursor:pointer;width:38px;height:38px;border-radius:11px;font-size:1rem}
+.prow .x:hover{background:var(--bad-soft);color:var(--bad)}
+.prow .note{grid-area:note;font-size:.82rem;display:flex;gap:8px;align-items:flex-start}
+@media (max-width:640px){ .prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px;grid-template-areas:"tag tag x" "rep rep rep" "cr lvl lvl" "grd grd grd" "note note note"} }
+.plan-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.plan-actions .sp{flex:1}
+.btn-calc{font-size:1.08rem;padding:14px 30px}
+
+#results{scroll-margin-top:110px}
+.ledger{display:flex;flex-direction:column}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lrow .what b{font-weight:800;display:block}
+.lrow .what span{font-size:.82rem;color:var(--muted)}
+.fromto{display:flex;align-items:baseline;gap:10px;direction:ltr}
+.fromto .old{font-family:var(--f-brand);color:var(--faint);font-size:1.1rem;font-variant-numeric:tabular-nums}
+.fromto .arrow{color:var(--faint);font-size:.8rem}
+.fromto .new{font-family:var(--f-brand);font-size:1.8rem;font-weight:800;font-variant-numeric:tabular-nums}
+.lrow.hero .new{font-size:2.5rem;font-weight:800;color:var(--primary)}
+.delta{font-size:.78rem;font-weight:800;font-family:var(--f-brand);padding:2px 8px;border-radius:99px}
+.delta.up{background:var(--good-soft);color:var(--good)} .delta.down{background:var(--bad-soft);color:var(--bad)} .delta.same{background:var(--sunk);color:var(--muted)}
+.flags{display:flex;flex-direction:column;gap:8px}
+.flag{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:10px;font-size:.9rem;font-weight:600}
+.flag i{margin-top:4px}
+.flag small{display:block;font-weight:500;opacity:.85}
+.flag.ok{background:var(--good-soft);color:var(--good)} .flag.warn{background:var(--warn-soft);color:var(--warn)}
+.flag.bad{background:var(--bad-soft);color:var(--bad)} .flag.info{background:var(--sunk);color:var(--ink)}
+.target{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.target .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.target input{width:100px;direction:ltr;text-align:center;font-family:var(--f-brand);font-weight:700}
+
+</style>
+
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+<header class="topbar">
+  <div class="shell">
+    <a class="brand" href="index.html" aria-label="SALMAN UTASA — الصفحة الرئيسية">
+      <span class="mark"><i class="fa-solid fa-graduation-cap"></i></span>
+      <span class="word">Salman <span style="color:var(--primary)">Utasa</span></span>
+    </a>
+    <nav class="nav" aria-label="صفحات الموقع">
+      <a href="index.html"><i class="fa-solid fa-house"></i><span data-en="Home">الرئيسية</span></a>
+      <a href="packages.html"><i class="fa-solid fa-box-open"></i><span data-en="Packages">الباقات</span></a>
+      <a href="utas-rules.html"><i class="fa-solid fa-book-open"></i><span data-en="UTAS Rules">قوانين UTAS</span></a>
+      <a href="summaries.html"><i class="fa-solid fa-laptop-code"></i><span data-en="IT Courses">شروحات IT</span></a>
+      <a href="calculator.html" class="on" aria-current="page"><i class="fa-solid fa-calculator"></i><span data-en="GPA Calculator">حاسبة المعدل</span></a>
+    </nav>
+    <button class="lang" id="langBtn" type="button" aria-label="Change language / تغيير اللغة"><i class="fa-solid fa-globe"></i><span id="langTxt">English</span></button>
+  </div>
+</header>
+
+<main class="shell page">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker">GPA Calculator</span>
+      <h1 data-en="GPA Calculator">حاسبة المعدل</h1>
+      <p data-en="Upload your transcript, add next semester’s courses with the grades you expect, and press “Calculate” to see your new semester GPA, level GPA and cumulative GPA.">ارفع كشف الدرجات، وأضف مواد الفصل القادم مع التقديرات المتوقعة، ثم اضغط «احسب المعدل» لعرض المعدل الفصلي ومعدل المستوى والمعدل التراكمي المتوقع.</p>
+    </header>
+
+    <section class="card glass" id="s1">
+      <h2><span class="step">1</span><span data-en="Transcript">كشف الدرجات</span></h2>
+      <div class="banner" id="sampleBanner"><i class="fa-solid fa-circle-info"></i><span data-en="<b>This is sample data for a demo student.</b> Upload your transcript (PDF) from the university system to see your own data here."><b>هذه بيانات مثال لطالب تجريبي.</b> ارفع كشف درجاتك (PDF) من نظام الجامعة لعرض بياناتك.</span></div>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="application/pdf,.pdf">
+        <span class="ic"><i class="fa-solid fa-file-arrow-up"></i></span>
+        <span data-en="<b>Choose your transcript file</b> or drag it here"><b>اختر ملف كشف الدرجات</b> أو اسحبه هنا</span>
+        <span class="small muted" data-en="Foundation courses don’t count, and the calculator skips them automatically.">لا تُحتسب مواد البرنامج التأسيسي، وتُستبعد تلقائيًا.</span>
+      </label>
+      <div id="loadStatus" hidden></div>
+      <p class="small muted"><span data-en="Don’t have your transcript?">لا يتوفر لديك كشف الدرجات؟</span> <button class="link" id="manualToggle" type="button" data-en="Enter your current GPA manually">أدخل معدلك الحالي يدويًا</button></p>
+      <div id="manualBox" class="manual" hidden>
+        <div class="row">
+          <label class="fld"><span data-en="Current cumulative GPA">المعدل التراكمي الحالي</span><input type="number" id="mCgpa" min="0" max="4" step="0.01" value="2.50" style="width:110px;direction:ltr"></label>
+          <label class="fld"><span data-en="Counted credit hours">الساعات المحتسبة</span><input type="number" id="mCr" min="1" step="1" value="30" style="width:110px;direction:ltr"></label>
+          <label class="fld"><span data-en="Level">المستوى</span><select id="mLvl"><option value="D" data-en="Diploma">دبلوم</option><option value="AD" data-en="Advanced Diploma">دبلوم متقدم</option><option value="B" data-en="Bachelor">بكالوريوس</option></select></label>
+          <button class="btn btn-soft" id="mApply" type="button" data-en="Apply">اعتماد</button>
+        </div>
+        <p class="small muted" data-en="With manual entry the calculator can’t work out the effect of repeating courses, because it doesn’t know your previous grades.">عند الإدخال اليدوي لا يمكن احتساب أثر إعادة المواد، لعدم توفر الدرجات السابقة.</p>
+      </div>
+      <div id="current"></div>
+    </section>
+
+    <section class="card glass" id="s2">
+      <h2><span class="step">2</span><span data-en="Next semester’s courses">مواد الفصل القادم</span></h2>
+      <p class="small muted" data-en="For each course choose the credit hours and the grade you expect. If you are repeating a previous course, pick it under “Course type” so the repeat is counted correctly. Repeating to improve your GPA is only allowed for courses of your current level: two courses in Diploma, and one in Advanced Diploma and in Bachelor.">حدّد لكل مادة عدد الساعات والتقدير المتوقع. وعند إعادة مادة سابقة، اخترها من قائمة «نوع المادة» لاحتساب الإعادة بشكل صحيح. تُسمح إعادة المواد لتحسين المعدل في مواد المستوى الحالي فقط: مادتان في الدبلوم، ومادة واحدة في الدبلوم المتقدم وفي البكالوريوس.</p>
+      <div class="plan-list" id="planList"></div>
+      <div class="plan-actions">
+        <button class="btn btn-soft" id="addRow" type="button"><i class="fa-solid fa-plus"></i><span data-en="Add course">إضافة مادة</span></button>
+        <span class="sp"></span>
+        <button class="btn btn-grad btn-calc" id="calc" type="button"><i class="fa-solid fa-calculator"></i><span data-en="Calculate GPA">احسب المعدل</span></button>
+      </div>
+    </section>
+
+    <section class="card glass" id="results" aria-live="polite">
+      <h2><span class="step">3</span><span data-en="Expected result">النتيجة المتوقعة</span></h2>
+      <div id="resultBody"></div>
+    </section>
+
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+/* ===== GPA core: transcript parsing + UTAS rules (Academic Regulations 2022/612) ===== */
+const GRADE_POINTS = { 'A':4.0,'A-':3.7,'B+':3.3,'B':3.0,'B-':2.7,'C+':2.3,'C':2.0,'C-':1.7,'D+':1.3,'D':1.0,'F':0,'FW':0 };
+const LEVELS = { D:'دبلوم', AD:'دبلوم متقدم', B:'بكالوريوس' };
+const LEVEL_ORDER = ['D','AD','B'];
+
+function isNumericGrade(g){ return Object.prototype.hasOwnProperty.call(GRADE_POINTS, g); }
+function isFail(g){ return g === 'F' || g === 'FW'; }
+/* an attempt is a failure if its grade is F/FW OR the transcript's Result column says F
+   (e.g. a D that is below the course's pass mark shows Grade D, Result F) */
+function failedAttempt(a){ return isFail(a.grade) || String(a.result || '').toUpperCase() === 'F'; }
+/* Art. 85(3): compute to 3 decimals, then round half-up to 2 */
+function roundGPA(x){
+  if (!isFinite(x)) return null;
+  const t = Math.round(x * 1000);
+  return Math.floor((t + 5) / 10) / 100;
+}
+function levelFromCode(code, fallback){
+  const m = String(code || '').match(/[A-Z]+(\d)\d{3}/i);
+  if (!m) return fallback || 'D';
+  const d = +m[1];
+  if (d <= 2) return 'D';
+  if (d === 3) return 'AD';
+  return 'B';
+}
+function programLevel(title){
+  const t = (title || '').toLowerCase();
+  if (t.includes('advanced')) return 'AD';
+  if (t.includes('bachelor')) return 'B';
+  if (t.includes('diploma')) return 'D';
+  return null;
+}
+
+/* ---- PDF text items -> structured transcript ----
+   items: [{page, x, y, w, str}] (pdf.js transform[4], transform[5], width) */
+function parseTranscript(items){
+  const lines = [];
+  const pages = [...new Set(items.map(i => i.page))].sort((a,b)=>a-b);
+  for (const p of pages){
+    const its = items.filter(i => i.page === p && i.str.trim()).sort((a,b)=> b.y - a.y || a.x - b.x);
+    const pl = [];
+    for (const it of its){
+      let line = pl.find(l => Math.abs(l.y - it.y) <= 3.5);
+      if (!line){ line = { y: it.y, items: [] }; pl.push(line); }
+      line.items.push(it);
+    }
+    pl.sort((a,b)=> b.y - a.y);
+    pl.forEach(l => {
+      l.items.sort((a,b)=> a.x - b.x);
+      /* Some transcripts store words as broken glyph runs ("Course" "N" "o", "HA" "N" "I" "N").
+         Glue pieces that touch (gap < 3.5pt) back into one item; real columns are far apart. */
+      const merged = [];
+      for (const it of l.items){
+        const prev = merged[merged.length-1];
+        const gap = prev ? it.x - (prev.x + (prev.w || 0)) : Infinity;
+        if (prev && prev.w && gap > -1 && gap < 3.5){
+          const sep = (gap > 0.6 && !/\s$/.test(prev.str) && !/^\s/.test(it.str)) ? ' ' : '';
+          prev.str = prev.str + sep + it.str;
+          prev.w = (it.x + (it.w || 0)) - prev.x;
+        } else merged.push(Object.assign({}, it));
+      }
+      l.items = merged;
+      l.text = l.items.map(i=>i.str.trim()).join(' ');
+    });
+    lines.push(...pl);
+  }
+
+  const out = { name:'', studentNo:'', program:'', specialization:'', semesters:[], attempts:[], reported:null };
+  let header = null, sem = null, order = 0;
+  const codeRe = /^[A-Z]{2,6}\d{4}[A-Z]?$/;
+
+  for (const l of lines){
+    const t = l.text;
+    if (!out.program){
+      const pi = l.items.find(i => /^(advanced diploma|diploma|bachelor.*)$/i.test(i.str.trim()));
+      if (pi && l.items.length <= 2) { out.program = pi.str.trim(); continue; }
+    }
+    if (/^Student Name/i.test(t) && !out.name){
+      const after = l.items.filter(i => i.x > l.items[0].x + 40 && !/^:$/.test(i.str.trim()) && !/Specialization|Department/i.test(i.str));
+      const specX = (l.items.find(i => /Specialization|Department/i.test(i.str)) || { x:1e9 }).x;
+      const nm = after.filter(i => i.x < specX).map(i => i.str.trim()).join(' ');
+      if (nm) out.name = nm.replace(/\s+/g,' ');
+    }
+    if (/^Student No/i.test(t) && !out.studentNo){
+      const m = t.match(/Student No\s*:?\s*(\S+)/i); if (m) out.studentNo = m[1];
+    }
+    if (/Specialization\s*:/i.test(t)){
+      const idx = l.items.findIndex(i => /Specialization/i.test(i.str));
+      const vals = l.items.slice(idx+1).filter(i => i.str.trim() && i.str.trim() !== ':');
+      if (vals.length){
+        // a long specialization wraps onto the lines just above/below, in the same column
+        const vx = vals[0].x, page = vals[0].page;
+        const parts = lines.filter(m => m.items.length && m.items[0].page === page && Math.abs(m.y - l.y) <= 14
+            && (m === l || m.items.every(i => Math.abs(i.x - vx) < 6)))   // wrapped lines hold only this column
+          .sort((a,b) => b.y - a.y)
+          .flatMap(m => m.items.filter(i => Math.abs(i.x - vx) < 6 || (m === l && i.x >= vx)).map(i => i.str.trim()));
+        out.specialization = parts.filter(Boolean).join(' ').replace(/\s+/g,' ');
+      }
+    }
+    const sm = t.match(/Semester\s*:\s*(\d{4})\s*(Fall|Spring|Summer)/i);
+    if (sm){
+      const key = sm[1] + ' ' + sm[2][0].toUpperCase() + sm[2].slice(1).toLowerCase();
+      sem = out.semesters.find(s => s.key === key);
+      if (!sem){ sem = { key, year:+sm[1], term:sm[2], blocks:[] }; out.semesters.push(sem); }
+      sem.blocks.push({ reported:null });
+      continue;
+    }
+    if (l.items.some(i => /^Course\s*No/i.test(i.str.trim()))){
+      header = {};
+      for (const i of l.items){
+        const s = i.str.trim().toLowerCase(), c = i.x + (i.w || 0)/2;
+        if (/^course\s*no/.test(s)) header.code = c;
+        else if (/^course\s*name/.test(s)) header.name = c;
+        else if (s.startsWith('credit')) header.credits = c;
+        else if (s === 'grade') header.grade = c;
+        else if (s === 'points') header.points = c;
+        else if (s === 'result') header.result = c;
+        else if (s.startsWith('remark')) header.remarks = c;
+      }
+      continue;
+    }
+    if (/Credits Total Attempted/i.test(t) && sem){
+      const g = k => { const m = t.match(new RegExp('(?:^|\\s)' + k + ':\\s*([\\d.]+)')); return m ? +m[1] : null; };
+      sem.blocks[sem.blocks.length-1].reported = { sgpa:g('SGPA'), lcgpa:g('LCGPA'), cgpa:g('CGPA') };
+      out.reported = { lcgpa:g('LCGPA'), cgpa:g('CGPA') };
+      continue;
+    }
+    const first = l.items[0];
+    if (sem && header && first && codeRe.test(first.str.trim())){
+      const cols = { name:[], credits:[], grade:[], points:[], result:[], remarks:[] };
+      const keys = Object.keys(cols).filter(k => header[k] != null);
+      for (const it of l.items.slice(1)){
+        const c = it.x + (it.w || 0)/2;
+        let best = 'name', bd = Infinity;
+        for (const k of keys){ const d = Math.abs(header[k] - c); if (d < bd){ bd = d; best = k; } }
+        cols[best].push(it.str.trim());
+      }
+      const code = first.str.trim().toUpperCase();
+      const credits = parseFloat(cols.credits.join('')) || 0;
+      const grade = cols.grade.join('').toUpperCase().replace(/\s/g,'');
+      out.attempts.push({
+        id: 'h' + order, order: order++, sem: sem.key, block: sem.blocks.length - 1,
+        code, name: cols.name.join(' ').replace(/\s+/g,' '), credits, grade,
+        result: cols.result.join('').toUpperCase(), remarks: cols.remarks.join(' '),
+        level: levelFromCode(code), source: 'history'
+      });
+    }
+  }
+  return out;
+}
+
+/* ---- GPA computation (Art. 34, 83, 84, 85) ----
+   attempts: ordered list; the latest numeric attempt of a course code is the one that counts. */
+function counts(a){ return a.credits > 0 && (a.ptsTenths != null || isNumericGrade(a.grade)); }
+function tenths(a){ return a.ptsTenths != null ? a.ptsTenths : Math.round(GRADE_POINTS[a.grade] * 10) * a.credits; }
+
+function cumulative(attempts){
+  /* Repeat rule: the latest attempt of a course always counts.
+     When a course was failed more than once, only the FIRST failure is dropped;
+     every later failure (2nd, 3rd, ...) stays in the GPA next to the new grade. */
+  const byCode = new Map();
+  for (const a of attempts) if (counts(a)){ if (!byCode.has(a.code)) byCode.set(a.code, []); byCode.get(a.code).push(a); }
+  const counted = [];
+  for (const list of byCode.values()){
+    let firstFailDropped = false;
+    list.forEach((a, i) => {
+      if (i === list.length - 1){ counted.push(a); return; }
+      if (failedAttempt(a)){ if (firstFailDropped) counted.push(a); else firstFailDropped = true; }
+    });
+  }
+  const agg = list => {
+    const cr = list.reduce((s,a)=>s+a.credits,0), pt = list.reduce((s,a)=>s+tenths(a),0);
+    return { credits:cr, points:pt/10, gpa: cr ? roundGPA(pt/10/cr) : null };
+  };
+  const levels = {};
+  for (const L of LEVEL_ORDER){
+    const list = counted.filter(a => a.level === L);
+    if (list.length) levels[L] = agg(list);
+  }
+  return { all: agg(counted), levels, countedIds: new Set(counted.map(a=>a.id)) };
+}
+function semesterGPA(list){
+  const c = list.filter(counts);
+  const cr = c.reduce((s,a)=>s+a.credits,0), pt = c.reduce((s,a)=>s+tenths(a),0);
+  return { credits:cr, points:pt/10, gpa: cr ? roundGPA(pt/10/cr) : null };
+}
+
+/* Run all reported block figures against our computation — used to verify the parse. */
+function verifyAgainstTranscript(t){
+  const rows = [];
+  for (const s of t.semesters){
+    const upto = t.attempts.filter(a => t.semesters.findIndex(x=>x.key===a.sem) <= t.semesters.indexOf(s));
+    const cum = cumulative(upto);
+    const sg = semesterGPA(t.attempts.filter(a=>a.sem===s.key));
+    s.blocks.forEach((b, bi) => {
+      if (!b.reported || !b.reported.lcgpa) return;
+      const blockLevels = t.attempts.filter(a=>a.sem===s.key && a.block===bi && a.credits>0).map(a=>a.level);
+      const L = blockLevels[0];
+      rows.push({ sem:s.key, rep:b.reported, calc:{ sgpa:sg.gpa, lcgpa: cum.levels[L] && cum.levels[L].gpa, cgpa:cum.all.gpa } });
+    });
+  }
+  return rows;
+}
+
+if (typeof module !== 'undefined') module.exports = { GRADE_POINTS, parseTranscript, cumulative, semesterGPA, verifyAgainstTranscript, roundGPA, levelFromCode, programLevel };
+
+</script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => v == null ? '—' : v.toFixed(2);
+const GRADE_OPTS = ['A','A-','B+','B','B-','C+','C','C-','D+','D','F','W'];
+const LVL_OPTS = ['D','AD','B'];
+const LV_EN = { D:'Diploma', AD:'Advanced Diploma', B:'Bachelor' };
+const lvlName = l => L(LEVELS[l], LV_EN[l]);
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ---------- foundation filter: keep Diploma level and above only ---------- */
+function isFoundation(a){ return /^FP/i.test(a.code) || /^[A-Z]+0\d{3}/i.test(a.code); }
+function stripFoundation(t){
+  t.attempts = t.attempts.filter(a => !isFoundation(a));
+  t.semesters = t.semesters.filter(s => t.attempts.some(a => a.sem === s.key));
+  return t;
+}
+
+/* ---------- sample (fictional student) ---------- */
+function sampleTranscript(){
+  const rows = [
+    ['2024 Fall','UNEN1102','English for Academic Purposes (English I)',3,'B','P'],
+    ['2024 Fall','CSCM1101','Fundamentals of Computing and Information Systems',3,'C+','P'],
+    ['2024 Fall','CSDB1102','Introduction to Database',3,'B-','P'],
+    ['2024 Fall','CSWD1103','Web Development I',3,'C','P'],
+    ['2024 Fall','CSCN1104','Computer Networking Fundamentals',3,'C-','P'],
+    ['2025 Spring','CSPG1205','Introduction to Programming',3,'C','P'],
+    ['2025 Spring','MATH1202','Calculus 1',3,'F','F'],
+    ['2025 Spring','UNEN1203','Technical Writing (English II)',3,'B+','P'],
+    ['2025 Spring','CSOP1207','Principles of Operating Systems',3,'C+','P'],
+    ['2025 Fall','CSSY1208','Introduction to Information Security',3,'B','P'],
+    ['2025 Fall','UNIS2206','Islamic Studies',3,'A-','P'],
+    ['2025 Fall','CSDS2101','Database Systems',3,'C','P'],
+    ['2025 Fall','MATH2101','Mathematics for Computing',3,'D+','P'],
+  ];
+  const sems = [...new Set(rows.map(r=>r[0]))].map(k=>({key:k, blocks:[{reported:null}]}));
+  return { sample:true, name:'طالب تجريبي', program:'Diploma', specialization:'Software Engineering', semesters:sems, reported:null,
+    attempts: rows.map((r,i)=>({ id:'h'+i, order:i, sem:r[0], block:0, code:r[1], name:r[2], credits:r[3], grade:r[4], result:r[5], remarks:'', level:levelFromCode(r[1]), source:'history' })) };
+}
+
+let rowSeq = 0, shown = true, tgtVal = '2.50';
+let T = sampleTranscript();
+let plan = [
+  mkRow({ repeat:'MATH1202', grade:'C+' }),
+  mkRow({ grade:'B' }), mkRow({ grade:'B-' }), mkRow({ grade:'B+' }),
+];
+function mkRow(o){
+  const r = Object.assign({ id:'p'+(++rowSeq), repeat:'', credits:3, level:currentLevel(), grade:'B', levelTouched:false }, o || {});
+  if (r.repeat){ const p = lastAttempt(r.repeat); if (p){ r.credits = p.credits; r.level = p.level; } }
+  return r;
+}
+function rowCode(r){ return r.repeat || ('__NEW_' + r.id); }
+
+function currentLevel(){
+  if (!T) return 'D';
+  const p = programLevel(T.program);
+  if (p) return p;
+  const ls = T.attempts.filter(a=>a.credits>0).map(a=>LVL_OPTS.indexOf(a.level));
+  return ls.length ? LVL_OPTS[Math.max(...ls)] : 'D';
+}
+function lastAttempt(code){
+  const list = T.attempts.filter(a => a.code === code && a.credits > 0 && (a.ptsTenths != null || GRADE_POINTS[a.grade] != null));
+  return list[list.length-1] || null;
+}
+function isFailed(a){ return a.result === 'F' || a.grade === 'F' || a.grade === 'FW'; }
+/* courses that may be repeated: failed, or passed with C or lower (Art. 32, 33) */
+/* improvement repeats (Art. 33): only courses of the student's current level,
+   at most 2 in Diploma and 1 in Advanced Diploma / Bachelor, counting ones already used */
+const IMPROVE_LIMIT = { D:2, AD:1, B:1 };
+function usedImprovements(L){
+  const byCode = {};
+  T.attempts.forEach(a => { if (a.credits > 0 && GRADE_POINTS[a.grade] != null) (byCode[a.code] = byCode[a.code] || []).push(a); });
+  let n = 0;
+  Object.values(byCode).forEach(list => { for (let i = 1; i < list.length; i++) if (!isFailed(list[i-1]) && list[i].level === L) n++; });
+  return n;
+}
+function repeatable(){
+  const latest = new Map();
+  T.attempts.forEach(a => { if (a.credits > 0 && GRADE_POINTS[a.grade] != null) latest.set(a.code, a); });
+  const all = [...latest.values()], L = currentLevel();
+  return { failed: all.filter(isFailed), improve: all.filter(a => !isFailed(a) && GRADE_POINTS[a.grade] <= 2.0 && a.level === L) };
+}
+function improveSlots(){
+  const L = currentLevel(), limit = IMPROVE_LIMIT[L], used = usedImprovements(L);
+  const imp = new Set(repeatable().improve.map(a => a.code));
+  const planned = plan.filter(r => imp.has(r.repeat)).length;
+  return { L, limit, used, planned, left: Math.max(0, limit - used - planned) };
+}
+
+/* ---------- step 1 ---------- */
+function semAr(k){ const [y,t] = k.split(' '); return LANG === 'en' ? (t ? t + ' ' + y : k) : ({Fall:'خريف',Spring:'ربيع',Summer:'صيف'}[t] || t) + ' ' + y; }
+function lvlSelect(attr, val, cls){ return `<select ${attr} class="${cls||''}" aria-label="${L('المستوى','Level')}">${LVL_OPTS.map(l=>`<option value="${l}"${l===val?' selected':''}>${lvlName(l)}</option>`).join('')}</select>`; }
+
+function renderCurrent(){
+  const cum = cumulative(T.attempts);
+  const lvl = currentLevel();
+  $('#sampleBanner').hidden = !T.sample;
+  const ver = T.manual || T.sample ? [] : verifyAgainstTranscript(T);
+  const matched = ver.filter(r => r.rep.cgpa === r.calc.cgpa && r.rep.lcgpa === r.calc.lcgpa).length;
+  const earned = T.attempts.filter(a => a.credits>0 && a.result === 'P').reduce((s,a)=>s+a.credits,0);
+  const lv = cum.levels[lvl];
+  let h = '';
+  if (!T.manual){
+    h += `<div class="student"><i class="fa-solid fa-user-graduate" style="color:var(--primary)"></i><b>${esc(T.sample ? L('طالب تجريبي','Sample student') : T.name)}</b>`;
+    if (T.program) h += `<span class="muted small">${esc(programLevel(T.program) ? lvlName(programLevel(T.program)) : T.program)}${T.specialization ? ' · ' + esc(T.specialization) : ''}</span>`;
+    h += `</div>`;
+  }
+  h += `<div class="tiles">
+    <div class="tile main"><span class="lbl">${L('المعدل التراكمي الكلي CGPA','Cumulative GPA (CGPA)')}</span><span class="val">${fmt(cum.all.gpa)}</span><span class="sub">${cum.all.credits} ${L('ساعة محتسبة','counted hours')}</span></div>
+    <div class="tile"><span class="lbl">${L('معدل المستوى LCGPA','Level GPA (LCGPA)')}</span><span class="val num">${fmt(lv && lv.gpa)}</span><span class="sub">${lvlName(lvl)}${lv ? ' · ' + lv.credits + ' ' + L('ساعة','hours') : ''}</span></div>
+    <div class="tile"><span class="lbl">${T.manual ? L('مجموع النقاط','Total points') : L('الساعات المكتسبة','Earned hours')}</span><span class="val num">${T.manual ? cum.all.points.toFixed(1) : earned}</span><span class="sub">${T.manual ? L('المعدل × الساعات','GPA × hours') : L('المواد الناجحة فقط','Passed courses only')}</span></div>
+  </div>`;
+  if (ver.length){
+    const all = matched === ver.length;
+    h += `<p class="verify"><span class="chip ${all?'ok':'warn'}">${all ? L('✓ مطابق','✓ Match') : L('تنبيه','Check')}</span><span class="muted">${all
+      ? L(`المعدلات المحسوبة تطابق الكشف في كل الفصول (${ver.length}).`, `Calculated GPAs match the transcript in every semester (${ver.length}).`)
+      : L(`المعدلات المحسوبة تطابق الكشف في ${matched} من ${ver.length} فصول. راجع مستوى المواد في الجدول.`, `Calculated GPAs match the transcript in ${matched} of ${ver.length} semesters. Check the course levels in the table.`)}</span></p>`;
+  }
+  if (!T.manual) h += renderHistory();
+  $('#current').innerHTML = h;
+  $('#current').querySelectorAll('select[data-lvl]').forEach(sel => sel.addEventListener('change', e => {
+    const a = T.attempts.find(x => x.id === e.target.dataset.lvl); a.level = e.target.value;
+    const open = [...document.querySelectorAll('details.sem[open]')].map(d=>d.dataset.sem);
+    renderCurrent(); open.forEach(k => { const d = document.querySelector(`details.sem[data-sem="${CSS.escape(k)}"]`); if (d) d.open = true; });
+    if (shown) renderResults();
+  }));
+}
+function renderHistory(){
+  const countedIds = cumulative(T.attempts).countedIds;
+  const later = new Set(T.attempts.filter(a => a.credits>0 && GRADE_POINTS[a.grade] != null && !countedIds.has(a.id)).map(a => a.id));
+  const isLatest = a => { const l = T.attempts.filter(x => x.code === a.code && x.credits>0 && GRADE_POINTS[x.grade] != null); return l[l.length-1] === a; };
+  let h = '<div>';
+  [...T.semesters].reverse().forEach((s, i) => {
+    const list = T.attempts.filter(a => a.sem === s.key);
+    const sg = semesterGPA(list);
+    h += `<details class="sem" data-sem="${esc(s.key)}"${i===0?' open':''}><summary><i class="fa-solid fa-chevron-left chev"></i><span class="sem-name">${esc(semAr(s.key))}</span>
+      <span class="sem-meta"><span>${list.length} ${L('مادة','courses')}</span><span>${L('المعدل الفصلي','Semester GPA')} <b class="num" style="color:var(--ink)">${fmt(sg.gpa)}</b></span></span></summary>
+      <div class="tbl-wrap"><table><thead><tr><th>${L('الرمز','Code')}</th><th>${L('المادة','Course')}</th><th>${L('ساعات','Hours')}</th><th>${L('التقدير','Grade')}</th><th>${L('المستوى','Level')}</th><th>${L('في المعدل','In GPA')}</th></tr></thead><tbody>`;
+    list.forEach(a => {
+      let chip;
+      if (a.credits === 0) chip = `<span class="chip neu">${L('بدون ساعات','No credits')}</span>`;
+      else if (GRADE_POINTS[a.grade] == null) chip = `<span class="chip neu">${L('لا يحتسب','Not counted')} (${esc(a.grade)})</span>`;
+      else if (later.has(a.id)) chip = `<span class="chip warn">${L('استُبدلت بالإعادة','Replaced by repeat')}</span>`;
+      else if (isFailed(a) && !isLatest(a)) chip = `<span class="chip bad">${L('محتسبة · رسوب متكرر','Counted · Repeated fail')}</span>`;
+      else if (isFailed(a)) chip = `<span class="chip bad">${L('محتسبة · راسب','Counted · Failed')}</span>`;
+      else chip = `<span class="chip ok">${L('محتسبة','Counted')}</span>`;
+      const dim = a.credits === 0 || GRADE_POINTS[a.grade] == null || later.has(a.id);
+      h += `<tr class="${dim?'dim':''}"><td><span class="code">${esc(a.code)}</span></td><td class="cname">${esc(a.name)}</td><td class="num">${a.credits || '—'}</td><td class="g"><b class="code">${esc(a.grade || '—')}</b></td>
+        <td>${a.credits>0 ? lvlSelect('data-lvl="'+a.id+'"', a.level, 'mini') : '—'}</td><td>${chip}</td></tr>`;
+    });
+    h += `</tbody></table></div></details>`;
+  });
+  return h + '</div>';
+}
+
+/* ---------- upload ---------- */
+const drop = $('#drop'), fileIn = $('#file');
+fileIn.addEventListener('change', () => fileIn.files[0] && loadPdf(fileIn.files[0]));
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadPdf(f); });
+let lastStatus = null;
+function status(kind, ar, en){ lastStatus = [kind, ar, en || ar]; const s = $('#loadStatus'); s.hidden = false; s.className = 'status ' + kind; s.textContent = L(ar, en || ar); }
+
+async function loadPdf(file){
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf'){ status('err','الملف المختار ليس بصيغة PDF. يُرجى اختيار كشف الدرجات بصيغة PDF.','This file isn’t a PDF. Choose your transcript as a PDF file.'); return; }
+  if (!window.pdfjsLib){ status('err','تعذّر تحميل قارئ PDF. تحقّق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.','The PDF reader couldn’t load. Check your internet connection and reload the page.'); return; }
+  status('ok','جارٍ قراءة الملف…','Reading the file…');
+  try{
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const items = [];
+    for (let p = 1; p <= doc.numPages; p++){
+      const tc = await (await doc.getPage(p)).getTextContent();
+      tc.items.forEach(it => { if (it.str && it.str.trim()) items.push({ page:p, x:it.transform[4], y:it.transform[5], w:it.width, str:it.str }); });
+    }
+    const t = parseTranscript(items);
+    if (!t.attempts.length){
+      if (items.length) status('err','لم يُعثر على جدول المواد في هذا الملف. تأكّد من أنه كشف الدرجات الصادر من نظام الجامعة.','No course table found in this file. Make sure it’s the transcript from the university system.');
+      else status('err','الملف صورة ممسوحة ضوئيًا ولا يحتوي على نص قابل للقراءة. يُرجى تنزيل الكشف من نظام الجامعة مباشرة.','This file is a scanned image with no readable text. Download the transcript directly from the university system.');
+      return;
+    }
+    stripFoundation(t);
+    if (!t.attempts.length){
+      T = t; T.semesters = [];
+      status('ok','يحتوي الكشف على مواد البرنامج التأسيسي فقط، وهي لا تُحتسب في المعدل. أضف مواد فصلك الأول أدناه.','The transcript only has Foundation courses, which don’t count in the GPA. Add your first semester’s courses below.');
+    } else {
+      T = t;
+      status('ok', `تمت قراءة الكشف: ${t.semesters.length} فصول و${t.attempts.filter(a=>a.credits>0).length} مادة (دون البرنامج التأسيسي).`, `Transcript read: ${t.semesters.length} semesters and ${t.attempts.filter(a=>a.credits>0).length} courses (Foundation excluded).`);
+    }
+    plan = [mkRow(), mkRow(), mkRow(), mkRow()];
+    renderCurrent(); renderPlan(); shown = false; renderResults();
+  }catch(err){
+    console.error(err);
+    status('err','تعذّر فتح الملف. إذا كان محميًا بكلمة مرور أو تالفًا، فنزّل نسخة جديدة من نظام الجامعة.','The file couldn’t be opened. If it’s password-protected or damaged, download a new copy from the university system.');
+  }
+}
+
+/* ---------- manual ---------- */
+$('#manualToggle').addEventListener('click', () => { const b = $('#manualBox'); b.hidden = !b.hidden; });
+$('#mApply').addEventListener('click', () => {
+  const g = parseFloat($('#mCgpa').value), cr = parseInt($('#mCr').value, 10), L = $('#mLvl').value;
+  if (!(g >= 0 && g <= 4) || !(cr > 0)){ status('err','أدخل معدلًا بين 0 و4، وعدد ساعات أكبر من صفر.','Enter a GPA between 0 and 4 and more than zero hours.'); return; }
+  T = { manual:true, name:'', program:{D:'Diploma',AD:'Advanced Diploma',B:'Bachelor'}[L], semesters:[{key:'سابق',blocks:[]}], reported:null,
+    attempts:[{ id:'m0', order:0, sem:'سابق', code:'__PRIOR__', name:'المواد السابقة', credits:cr, grade:'', ptsTenths: Math.round(g * cr * 10), level:L, source:'history', result:'P' }] };
+  status('ok', `تم اعتماد معدل ${g.toFixed(2)} على ${cr} ساعة.`, `Using a GPA of ${g.toFixed(2)} over ${cr} hours.`);
+  plan.forEach(r => { r.repeat = ''; if (!r.levelTouched) r.level = L; });
+  renderCurrent(); renderPlan(); if (shown) renderResults();
+});
+
+/* ---------- step 2: planner (مادة 1، مادة 2 …) ---------- */
+function repeatSelect(r){
+  if (T.manual) return '';
+  const { failed, improve } = repeatable();
+  const sl = improveSlots();
+  const opt = (a, lock) => `<option value="${esc(a.code)}"${a.code===r.repeat?' selected':''}${lock && a.code!==r.repeat?' disabled':''}>${L('إعادة','Repeat')}: ${esc(a.name || a.code)} (${esc(a.grade)})</option>`;
+  let h = `<option value="">${L('مادة جديدة','New course')}</option>`;
+  if (failed.length) h += `<optgroup label="${L('مواد رسبت فيها','Failed courses')}">${failed.map(a => opt(a, false)).join('')}</optgroup>`;
+  if (improve.length){
+    const full = sl.left === 0;
+    const label = sl.used >= sl.limit
+      ? L(`تحسين المعدل: استُنفدت جميع الفرص في ${lvlName(sl.L)}`, `GPA improvement: all chances used in ${lvlName(sl.L)}`)
+      : L(`تحسين المعدل (${lvlName(sl.L)}: المسموح ${sl.limit}، المستخدم ${sl.used + sl.planned})`, `GPA improvement (${lvlName(sl.L)}: allowed ${sl.limit}, used ${sl.used + sl.planned})`);
+    h += `<optgroup label="${label}">${improve.map(a => opt(a, full)).join('')}</optgroup>`;
+  }
+  return h;
+}
+function renderPlan(){
+  const list = $('#planList');
+  list.innerHTML = plan.map((r, i) => `
+    <div class="prow" data-id="${r.id}">
+      <span class="tag"><span class="n"><i class="fa-solid fa-book"></i></span>${L('مادة','Course')} ${i+1}</span>
+      ${T.manual ? '<span class="a-rep"></span>' : `<label class="fld a-rep">${L('نوع المادة','Course type')}<select id="rp-${r.id}">${repeatSelect(r)}</select></label>`}
+      <label class="fld a-cr">${L('الساعات','Hours')}<select id="cr-${r.id}">${[1,2,3,4,5,6].map(n=>`<option${n===r.credits?' selected':''}>${n}</option>`).join('')}</select></label>
+      <label class="fld a-lvl">${L('المستوى','Level')}${lvlSelect('id="lv-'+r.id+'"', r.level)}</label>
+      <label class="fld a-grd">${L('التقدير المتوقع','Expected grade')}<select id="gr-${r.id}">${GRADE_OPTS.map(g=>`<option value="${g}"${g===r.grade?' selected':''}>${g === 'W' ? L('W انسحاب (لا يُحتسب)','W Withdrawn (not counted)') : g + '  ·  ' + GRADE_POINTS[g].toFixed(1)}</option>`).join('')}</select></label>
+      <button class="x" type="button" aria-label="${L('حذف مادة','Remove course')} ${i+1}" data-del="${r.id}"><i class="fa-solid fa-trash-can"></i></button>
+      <div class="note" id="note-${r.id}" hidden></div>
+    </div>`).join('') || `<p class="muted small">${L('لا توجد مواد. اضغط «إضافة مادة».','No courses. Press “Add course”.')}</p>`;
+  plan.forEach(r => {
+    const rp = $('#rp-'+r.id);
+    if (rp) rp.addEventListener('change', e => {
+      r.repeat = e.target.value;
+      const p = r.repeat ? lastAttempt(r.repeat) : null;
+      if (p){ r.credits = p.credits; $('#cr-'+r.id).value = String(p.credits); if (!r.levelTouched){ r.level = p.level; $('#lv-'+r.id).value = p.level; } }
+      renderPlan(); const el = $('#rp-'+r.id); if (el) el.focus();
+      if (shown) renderResults();
+    });
+    $('#cr-'+r.id).addEventListener('change', e => { r.credits = +e.target.value; if (shown) renderResults(); });
+    $('#lv-'+r.id).addEventListener('change', e => { r.level = e.target.value; r.levelTouched = true; if (shown) renderResults(); });
+    $('#gr-'+r.id).addEventListener('change', e => { r.grade = e.target.value; if (shown) renderResults(); });
+  });
+  list.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { plan = plan.filter(r => r.id !== b.dataset.del); renderPlan(); if (shown) renderResults(); }));
+  updateNotes();
+}
+function repeatInfo(r){
+  if (!r.repeat) return null;
+  if (plan.filter(x => x.repeat === r.repeat).length > 1) return { kind:'bad', text:L('اخترت المادة نفسها مرتين. يُرجى تغيير إحداهما.','You picked the same course twice. Change one of them.') };
+  const prev = lastAttempt(r.repeat); if (!prev) return null;
+  const fails = T.attempts.filter(a => a.code === r.repeat && a.credits > 0 && isFailed(a)).length;
+  if (isFailed(prev) && fails >= 2) return { kind:'warn', text:L(`رسبت في هذه المادة ${fails === 2 ? 'مرتين' : fails + ' مرات'}: يُستبعد الرسوب الأول فقط، ${fails-1 === 1 ? 'ويبقى الرسوب الثاني محتسبًا' : 'وتبقى ' + (fails-1) + ' مرات رسوب محتسبة'} في المعدل مع التقدير الجديد.`, `Failed ${fails} times: only the first failure is dropped; ${fails-1} ${fails-1 === 1 ? 'failure stays' : 'failures stay'} in the GPA with the new grade.`) };
+  if (isFailed(prev)) return { kind:'neu', text:L(`إعادة بسبب الرسوب: التقدير الجديد يحل محل ${prev.grade} من ${semAr(prev.sem)}.`, `Repeat after failing: the new grade replaces ${prev.grade} from ${semAr(prev.sem)}.`) };
+  return { kind:'warn', text:L(`إعادة لتحسين المعدل: التقدير الجديد يحل محل ${prev.grade} حتى لو كان أقل.`, `Repeat to improve GPA: the new grade replaces ${prev.grade}, even if it’s lower.`) };
+}
+function updateNotes(){
+  plan.forEach(r => {
+    const n = $('#note-'+r.id); if (!n) return;
+    const info = repeatInfo(r);
+    if (!info){ n.hidden = true; return; }
+    n.hidden = false;
+    n.innerHTML = `<span class="chip ${info.kind}">${info.kind === 'bad' ? L('تنبيه','Warning') : L('إعادة','Repeat')}</span><span>${esc(info.text)}</span>`;
+  });
+}
+$('#addRow').addEventListener('click', () => { plan.push(mkRow()); renderPlan(); const last = plan[plan.length-1]; ($('#rp-'+last.id) || $('#gr-'+last.id)).focus(); if (shown) renderResults(); });
+$('#calc').addEventListener('click', () => {
+  shown = true; renderResults();
+  $('#results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
+});
+
+/* ---------- step 3: results ---------- */
+function plannedAttempts(){
+  return plan.filter(r => r.credits > 0).map((r, i) => ({ id:'n'+i, order:1e6+i, sem:'NEXT', block:0, code: rowCode(r), name:'', credits:r.credits, grade:r.grade, result:'', level:r.level, source:'plan' }));
+}
+function deltaChip(a, b){
+  if (a == null || b == null) return '';
+  const d = Math.round((b - a) * 100) / 100;
+  const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'same';
+  return `<span class="delta ${cls}">${d > 0 ? '+' : ''}${d.toFixed(2)}</span>`;
+}
+function ledgerRow(title, sub, before, after, hero){
+  return `<div class="lrow${hero?' hero':''}"><div class="what"><b>${title}</b><span>${sub}</span></div>
+    <div class="fromto">${before != null ? `<span class="old">${fmt(before)}</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>` : ''}<span class="new">${fmt(after)}</span>${deltaChip(before, after)}</div></div>`;
+}
+function classify(g){
+  if (g == null || g < 2) return null;
+  if (g >= 3.85) return L('ممتاز مع مرتبة الشرف','Excellent with Honors'); if (g >= 3.70) return L('ممتاز','Excellent'); if (g >= 3.00) return L('جيد جدًا','Very Good'); if (g >= 2.30) return L('جيد','Good'); return L('مقبول','Pass');
+}
+function renderResults(){
+  const body = $('#resultBody');
+  if (!shown){ body.innerHTML = `<p class="muted">${L('حدّد تقديرات مواد الفصل القادم، ثم اضغط «احسب المعدل».','Choose grades for next semester’s courses and press “Calculate GPA”.')}</p>`; return; }
+  const P = plannedAttempts();
+  const counted = P.filter(a => GRADE_POINTS[a.grade] != null);
+  if (!counted.length){ body.innerHTML = `<p class="muted">${L('أضف مادة واحدة على الأقل بتقدير محتسب (غير W).','Add at least one course with a counted grade (not W).')}</p>`; return; }
+  const before = cumulative(T.attempts), after = cumulative(T.attempts.concat(P)), sg = semesterGPA(P), cur = currentLevel();
+  let h = `<div class="ledger">`;
+  h += ledgerRow(L('المعدل التراكمي الكلي CGPA','Cumulative GPA (CGPA)'), L(`${after.all.credits} ساعة محتسبة بعد الفصل`, `${after.all.credits} counted hours after this semester`), before.all.gpa, after.all.gpa, true);
+  h += ledgerRow(L('المعدل الفصلي SGPA','Semester GPA (SGPA)'), L(`${sg.credits} ساعة هذا الفصل`, `${sg.credits} hours this semester`), null, sg.gpa);
+  const lvls = LVL_OPTS.filter(Lv => after.levels[Lv] && (P.some(a=>a.level===Lv) || Lv === cur));
+  lvls.forEach(Lv => h += ledgerRow(L(`معدل المستوى LCGPA · ${lvlName(Lv)}`, `Level GPA (LCGPA) · ${lvlName(Lv)}`), L(`${after.levels[Lv].credits} ساعة في هذا المستوى`, `${after.levels[Lv].credits} hours in this level`), before.levels[Lv] && before.levels[Lv].gpa, after.levels[Lv].gpa));
+  h += `</div>`;
+
+  const f = [];
+  const LV = after.levels[cur] ? cur : lvls[lvls.length-1];
+  const lg = after.levels[LV] && after.levels[LV].gpa;
+  if ((sg.gpa != null && sg.gpa < 2) || (lg != null && lg < 2))
+    f.push(['bad','fa-triangle-exclamation',L('ستكون تحت الملاحظة الأكاديمية في الفصل القادم','You’ll be on academic probation next semester'), L(`لأن ${sg.gpa < 2 ? 'المعدل الفصلي' : 'معدل المستوى'} أقل من 2.00، والحد الأقصى للتسجيل حينها 12 ساعة.`, `Because your ${sg.gpa < 2 ? 'semester GPA' : 'level GPA'} is below 2.00; you can then register at most 12 hours.`)]);
+  else f.push(['ok','fa-circle-check',L('خارج الملاحظة الأكاديمية','Not on academic probation'),L('المعدل الفصلي ومعدل المستوى 2.00 أو أكثر.','Semester GPA and level GPA are 2.00 or higher.')]);
+  if (LV === 'D' && lg != null)
+    f.push(lg >= 2.5 ? ['ok','fa-arrow-up',L('معدل الدبلوم يؤهلك للانتقال إلى الدبلوم المتقدم','Your Diploma GPA qualifies you for the Advanced Diploma'),L('الشرط 2.50 فأكثر مع إكمال متطلبات الدبلوم.','The requirement is 2.50 or higher plus completing the Diploma requirements.')] : ['warn','fa-arrow-up',L(`تحتاج ${(2.5 - lg).toFixed(2)} نقطة للوصول إلى 2.50`, `You need ${(2.5 - lg).toFixed(2)} points to reach 2.50`),L('وهو الحد الأدنى لمعدل الدبلوم للانتقال للدبلوم المتقدم.','That’s the minimum Diploma GPA to move to the Advanced Diploma.')]);
+  else if (LV === 'AD' && lg != null)
+    f.push(lg >= 2.75 ? ['ok','fa-arrow-up',L('معدل الدبلوم المتقدم يؤهلك للانتقال إلى البكالوريوس','Your Advanced Diploma GPA qualifies you for the Bachelor'),L('الشرط 2.75 فأكثر مع مستوى اللغة الإنجليزية المطلوب.','The requirement is 2.75 or higher plus the required English level.')] : ['warn','fa-arrow-up',L(`تحتاج ${(2.75 - lg).toFixed(2)} نقطة للوصول إلى 2.75`, `You need ${(2.75 - lg).toFixed(2)} points to reach 2.75`),L('وهو الحد الأدنى لمعدل الدبلوم المتقدم للانتقال للبكالوريوس.','That’s the minimum Advanced Diploma GPA to move to the Bachelor.')]);
+  const cls = classify(after.all.gpa);
+  if (cls) f.push(['info','fa-award',L(`تقدير التخرج بهذا المعدل: ${cls}`, `Graduation classification at this GPA: ${cls}`),L('حسب جدول تصنيف الدرجات عند التخرج.','Based on the graduation classification table.')]);
+  else if (after.all.gpa != null) f.push(['bad','fa-circle-xmark',L('المعدل الكلي أقل من 2.00','Cumulative GPA is below 2.00'),L('يُشترط للتخرج معدل تراكمي كلي 2.00 فأكثر.','A student can only graduate with a cumulative GPA of 2.00 or higher.')]);
+  if (sg.credits >= 15 && lg != null && lg >= 3.7 && counted.every(a => GRADE_POINTS[a.grade] >= 3.0))
+    f.push(['ok','fa-star',L('تستحق الإدراج في قائمة الإجادة الأكاديمية','You make the academic honor list'),L('15 ساعة فأكثر، معدل مستوى 3.70 فأكثر، وعدم وجود تقدير أقل من B.','15+ hours, a level GPA of 3.70+, and no grade below B.')]);
+  if (lg != null && lg >= 3.5) f.push(['info','fa-layer-group',L('يحق لك تسجيل حتى 21 ساعة في الفصل القادم','You can register up to 21 hours next semester'),L('لأن معدل المستوى 3.50 فأكثر.','Because your level GPA is 3.50 or higher.')]);
+  const wd = plan.filter(r => r.grade === 'W').length;
+  if (wd) f.push(['info','fa-person-walking-arrow-right',L(`${wd === 1 ? 'المادة المنسحب منها لا تُحتسب' : 'المواد المنسحب منها (' + wd + ') لا تُحتسب'} في المعدل`, `${wd === 1 ? '1 withdrawn course doesn’t' : wd + ' withdrawn courses don’t'} count in the GPA`),L('حد الانسحاب: مادتان في الدبلوم، ومادة واحدة في الدبلوم المتقدم وفي البكالوريوس.','Withdrawal limit: two courses in Diploma, one in Advanced Diploma and in Bachelor.')]);
+  h += `<div class="flags">${f.map(([k,ic,t,s]) => `<div class="flag ${k}"><i class="fa-solid ${ic}"></i><div>${esc(t)}<small>${esc(s)}</small></div></div>`).join('')}</div>`;
+  h += `<div class="target"><b><i class="fa-solid fa-bullseye" style="color:var(--primary)"></i> ${L('المعدل المطلوب','Required GPA')}</b><div class="row"><label for="tgt" class="small muted">${L('المعدل التراكمي المستهدف','Target cumulative GPA')}</label><input type="number" id="tgt" min="0" max="4" step="0.01" value="${tgtVal}"></div><p id="tgtAns"></p></div>`;
+  body.innerHTML = h;
+  $('#tgt').addEventListener('input', e => { tgtVal = e.target.value; targetAnswer(); });
+  targetAnswer();
+}
+function targetAnswer(){
+  const out = $('#tgtAns'); const target = parseFloat(tgtVal);
+  if (!(target > 0 && target <= 4)){ out.textContent = L('أدخل معدلًا بين 0 و4.','Enter a GPA between 0 and 4.'); return; }
+  const P = plannedAttempts().filter(a => GRADE_POINTS[a.grade] != null);
+  // everything that stays counted after this semester, except the planned grades themselves
+  const ids = cumulative(T.attempts.concat(P)).countedIds;
+  const kept = T.attempts.filter(a => ids.has(a.id));
+  const keptCr = kept.reduce((s,a)=>s+a.credits,0), keptPts = kept.reduce((s,a)=>s+tenths(a),0) / 10;
+  const pc = P.reduce((s,a)=>s+a.credits,0);
+  const need = ((target - 0.005) * (keptCr + pc) - keptPts) / pc;
+  const best = cumulative(T.attempts.concat(P.map(a => Object.assign({}, a, { grade:'A' })))).all.gpa;
+  if (need > 4) out.innerHTML = L(`لا يمكن الوصول إليه في هذا الفصل بهذه المواد. أعلى معدل ممكن عند الحصول على A في جميع المواد: <b class="num">${fmt(best)}</b>. يمكنك إضافة مواد أو إعادة مواد ذات تقدير منخفض.`, `You can’t reach it this semester with these courses. The highest possible GPA with an A in everything: <b class="num">${fmt(best)}</b>. Add courses or repeat low-grade ones.`);
+  else if (need <= 0) out.innerHTML = L(`سيبقى معدلك عند ${target.toFixed(2)} أو أعلى مهما كانت تقديراتك في هذه المواد.`, `You’ll stay at ${target.toFixed(2)} or higher whatever your grades in these courses.`);
+  else {
+    const g = GRADE_OPTS.filter(x => x !== 'W').reverse().find(x => GRADE_POINTS[x] >= need - 1e-9);
+    out.innerHTML = L(`تحتاج إلى متوسط <b class="num">${need.toFixed(2)}</b> في مواد هذا الفصل (${pc} ساعة)، أي ما يعادل تقريبًا <b class="code">${g}</b> في كل مادة.`, `You need an average of <b class="num">${need.toFixed(2)}</b> in this semester’s courses (${pc} hours), about <b class="code">${g}</b> in each course.`);
+  }
+}
+
+renderCurrent(); renderPlan(); renderResults();
+document.addEventListener('langchange', () => {
+  renderCurrent(); renderPlan(); renderResults();
+  if (lastStatus) status(lastStatus[0], lastStatus[1], lastStatus[2]);
+});
+})();
+</script>
+
+<footer class="foot">
+  <div class="shell"><p>© <span class="yr"></span> <span data-en="Salman Utasa">سلمان يوتاسا</span></p></div>
+</footer>
+<script>
+(function(){
+  function applyLang(){
+    var en = LANG === 'en';
+    document.documentElement.lang = LANG; document.documentElement.dir = en ? 'ltr' : 'rtl';
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (!el.hasAttribute('data-ar')) el.setAttribute('data-ar', el.innerHTML);
+      el.innerHTML = en ? el.getAttribute('data-en') : el.getAttribute('data-ar');
+    });
+    document.getElementById('langTxt').textContent = en ? 'العربية' : 'English';
+  }
+  document.getElementById('langBtn').addEventListener('click', function(){
+    LANG = LANG === 'en' ? 'ar' : 'en';
+    try{ localStorage.setItem('su-lang', LANG); }catch(e){}
+    applyLang();
+    document.dispatchEvent(new Event('langchange'));
+  });
+  applyLang();
+  document.querySelectorAll('.yr').forEach(function(e){ e.textContent = new Date().getFullYear(); });
+})();
+</script>
+<script>
+/* =====================================================================
+   SALMAN UTASA — interaction layer (no libraries)
+   Every effect checks prefers-reduced-motion and touch support first.
+   ===================================================================== */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- 1. Particle field: soft drifting dots linked by faint lines ---------- */
+  (function particles() {
+    var cv = document.getElementById('particles');
+    if (!cv) return;
+    var ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W, H, dots = [], mouse = { x: -999, y: -999 };
+    var COLORS = ['108,92,231', '0,206,201', '244,114,182'];
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(70, (W * H) / 22000));
+      dots = Array.from({ length: n }, function () {
+        return { x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
+                 r: Math.random() * 2 + 1, c: COLORS[(Math.random() * COLORS.length) | 0] };
+      });
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        if (!reduce) {
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0 || d.x > W) d.vx *= -1;
+          if (d.y < 0 || d.y > H) d.vy *= -1;
+          var mx = d.x - mouse.x, my = d.y - mouse.y, md = mx * mx + my * my;   // gentle push away from cursor
+          if (md < 12000) { d.x += mx * .012; d.y += my * .012; }
+        }
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283);
+        ctx.fillStyle = 'rgba(' + d.c + ',.55)'; ctx.fill();
+        for (var j = i + 1; j < dots.length; j++) {
+          var e = dots[j], dx = d.x - e.x, dy = d.y - e.y, dist = dx * dx + dy * dy;
+          if (dist < 14000) {
+            ctx.strokeStyle = 'rgba(108,92,231,' + (0.12 * (1 - dist / 14000)) + ')';
+            ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+          }
+        }
+      }
+      if (!reduce && !document.hidden) requestAnimationFrame(draw);
+    }
+    size(); draw();
+    window.addEventListener('resize', function () { size(); if (reduce) draw(); });
+    window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !reduce) requestAnimationFrame(draw); });
+  })();
+
+  /* ---------- 2. Page-load intro: header, then main blocks in sequence ---------- */
+  (function intro() {
+    if (reduce) return;
+    var top = document.querySelector('.topbar');
+    if (top) top.classList.add('intro');
+    var blocks = document.querySelectorAll('.hero > *, .page-head, main.page > section, main .wrap > section');
+    var n = 0;
+    blocks.forEach(function (el) {
+      if (el.getBoundingClientRect().top > window.innerHeight) return;   // below the fold: scroll reveal handles it
+      el.style.animationDelay = (0.12 + n++ * 0.09) + 's';
+      el.classList.add('intro');
+      el.dataset.introduced = '1';
+    });
+  })();
+
+  /* ---------- 3. Scroll reveal for anything that starts below the fold ---------- */
+  (function reveal() {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var targets = document.querySelectorAll('.card-link, .item, main .wrap > section, main.page > section, .contact');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        el.classList.add('rv-show'); el.classList.remove('rv-hide');
+        io.unobserve(el);
+        setTimeout(function () { el.classList.remove('rv-show'); }, 800);   // hand transforms back to tilt
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    var stagger = 0;
+    targets.forEach(function (el) {
+      if (el.dataset.introduced || el.closest('[data-introduced]')) return;
+      if (el.getBoundingClientRect().top < window.innerHeight * .92) return;   // already visible at load
+      el.classList.add('rv-hide');
+      el.style.transitionDelay = ((stagger++ % 4) * 0.06) + 's';
+      io.observe(el);
+    });
+  })();
+
+  /* ---------- 4. Hero parallax (index): layers drift with mouse and scroll ---------- */
+  (function parallax() {
+    var layers = document.querySelectorAll('[data-depth]');
+    if (!layers.length || reduce) return;
+    var mx = 0, my = 0, sy = 0, raf = 0;
+    function apply() {
+      raf = 0;
+      layers.forEach(function (l) {
+        var d = parseFloat(l.dataset.depth);
+        l.style.transform = 'translate3d(' + (mx * d * 30) + 'px,' + (my * d * 30 - sy * d * .35) + 'px,0)';
+      });
+    }
+    function queue() { if (!raf) raf = requestAnimationFrame(apply); }
+    window.addEventListener('pointermove', function (e) {
+      mx = e.clientX / window.innerWidth - .5; my = e.clientY / window.innerHeight - .5; queue();
+    }, { passive: true });
+    window.addEventListener('scroll', function () { sy = window.scrollY; queue(); }, { passive: true });
+  })();
+
+  /* ---------- 5. Custom cursor: dot + trailing ring that grows on interactive things ---------- */
+  (function cursor() {
+    if (!finePointer || reduce) return;
+    var dot = document.createElement('div'), ring = document.createElement('div');
+    dot.className = 'cur-dot'; ring.className = 'cur-ring';
+    document.body.append(dot, ring);
+    var x = -100, y = -100, rx = -100, ry = -100;
+    window.addEventListener('pointermove', function (e) {
+      x = e.clientX; y = e.clientY;
+      dot.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)';
+    }, { passive: true });
+    (function loop() {
+      rx += (x - rx) * .18; ry += (y - ry) * .18;
+      ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%)';
+      requestAnimationFrame(loop);
+    })();
+    var HOT = 'a, button, select, input, label, summary, [data-tilt]';
+    document.addEventListener('pointerover', function (e) { if (e.target.closest(HOT)) ring.classList.add('hot'); });
+    document.addEventListener('pointerout', function (e) { if (e.target.closest(HOT)) ring.classList.remove('hot'); });
+    document.addEventListener('pointerdown', function () { ring.classList.add('down'); });
+    document.addEventListener('pointerup', function () { ring.classList.remove('down'); });
+    document.addEventListener('mouseleave', function () { dot.style.opacity = ring.style.opacity = 0; });
+    document.addEventListener('mouseenter', function () { dot.style.opacity = ring.style.opacity = 1; });
+  })();
+
+  /* ---------- 6. 3D tilt + glare on cards (delegated, so re-rendered lists work too) ---------- */
+  (function tilt() {
+    if (!finePointer || reduce) return;
+    var SEL = '.card-link, .item, .tile, .course';
+    var current = null;
+    function reset(el) { el.style.transform = ''; }
+    document.addEventListener('pointermove', function (e) {
+      var el = e.target.closest(SEL);
+      if (current && current !== el) { reset(current); current = null; }
+      if (!el) return;
+      if (!el.classList.contains('tilt')) {
+        el.classList.add('tilt'); el.dataset.tilt = '';
+        var g = document.createElement('span'); g.className = 'glare'; el.appendChild(g);
+      }
+      current = el;
+      var r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      var max = el.classList.contains('item') ? 5 : 8;
+      el.style.transform = 'perspective(900px) rotateX(' + ((.5 - py) * max) + 'deg) rotateY(' + ((px - .5) * max) + 'deg) translateY(-3px)';
+      el.style.setProperty('--gx', (px * 100) + '%'); el.style.setProperty('--gy', (py * 100) + '%');
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () { if (current) reset(current); }, true);
+  })();
+
+  /* ---------- 7. Magnetic buttons: pulled a little toward the pointer ---------- */
+  (function magnetic() {
+    if (!finePointer || reduce) return;
+    var SEL = '.btn, .lang, .socials a, .brand .mark';
+    document.addEventListener('pointermove', function (e) {
+      document.querySelectorAll(SEL).forEach(function (b) {
+        var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dx = e.clientX - cx, dy = e.clientY - cy, reach = Math.max(r.width, r.height) * .9;
+        if (Math.abs(dx) < reach && Math.abs(dy) < reach) b.style.transform = 'translate(' + dx * .22 + 'px,' + dy * .3 + 'px)';
+        else if (b.style.transform) b.style.transform = '';
+      });
+    }, { passive: true });
+  })();
+
+  /* ---------- 8. Text scramble on the home wordmark ---------- */
+  function scramble(node, finalText, delay) {
+    var CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#%&*+=<>';
+    var frame = 0, total = 28 + finalText.length * 2;
+    setTimeout(function step() {
+      var out = '';
+      for (var i = 0; i < finalText.length; i++) {
+        var settle = (i / finalText.length) * total * .7 + 8;
+        out += (frame >= settle || finalText[i] === ' ') ? finalText[i] : CH[(Math.random() * CH.length) | 0];
+      }
+      node.textContent = out;
+      if (++frame <= total) requestAnimationFrame(step); else node.textContent = finalText;
+    }, delay || 0);
+  }
+  (function wordmark() {
+    var wm = document.querySelector('.wordmark');
+    if (!wm || reduce) return;
+    wm.querySelectorAll('[data-scramble]').forEach(function (n, i) { scramble(n, n.textContent, 250 + i * 180); });
+  })();
+
+  /* ---------- 9. Typing effect on page headlines (runs once per load) ---------- */
+  (function typing() {
+    var h = document.querySelector('.page-head h1');
+    if (!h || reduce) return;
+    var text = h.textContent, i = 0, caret = document.createElement('span');
+    caret.className = 'caret';
+    h.textContent = ''; h.appendChild(caret);
+    h.style.minHeight = '1.2em';
+    (function type() {
+      if (i <= text.length) {
+        h.textContent = text.slice(0, i); h.appendChild(caret);
+        i += 1; setTimeout(type, 45);
+      } else setTimeout(function () { caret.remove(); }, 900);
+    })();
+    // if the language switches mid-typing, the swap restores the full text; just drop the caret
+    document.addEventListener('langchange', function () { i = text.length + 1; caret.remove(); });
+  })();
+})();
+</script>
+</body>
+</html>
